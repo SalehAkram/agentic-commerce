@@ -63,6 +63,27 @@ public class BasketController(ISender sender, IUnitOfWork unitOfWork, IWebHostEn
             new ChangeBasketItemQuantityCommand(customerId, productId, request.Quantity), cancellationToken);
         return Ok(result);
     }
+    [HttpDelete("items/{productId}")]
+    [ProducesResponseType<BasketResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<BasketResult>> RemoveItem([FromRoute] int productId, CancellationToken cancellationToken = default)
+    {
+        if (!environment.IsDevelopment())
+        {
+            return Problem(
+                statusCode: StatusCodes.Status403Forbidden,
+                detail: "Development customer access is disabled.");
+        }
+
+        var customerId = await GetDevelopmentCustomerIdAsync(cancellationToken);
+
+        var result = await sender.Send(
+            new RemoveBasketItemCommand(customerId, productId),
+            cancellationToken);
+
+        return Ok(result);
+    }
 
     private async Task<Guid> GetDevelopmentCustomerIdAsync(CancellationToken cancellationToken)
     {

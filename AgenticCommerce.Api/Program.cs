@@ -19,6 +19,7 @@ builder.Services.AddTransient<IRequestValidator<GetProductsQuery>, GetProductsQu
 builder.Services.AddTransient<IRequestValidator<GetProductByIdQuery>, GetProductByIdQueryValidator>();
 builder.Services.AddTransient<IRequestValidator<AddBasketItemCommand>, AddBasketItemCommandValidator>();
 builder.Services.AddTransient<IRequestValidator<ChangeBasketItemQuantityCommand>, ChangeBasketItemQuantityCommandValidator>();
+builder.Services.AddTransient<IRequestValidator<RemoveBasketItemCommand>,RemoveBasketItemCommandValidator>();
 builder.Services.AddMediatR(configuration =>
 {
     configuration.RegisterServicesFromAssemblyContaining<GetProductsQuery>();

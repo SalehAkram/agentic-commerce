@@ -1,0 +1,17 @@
+﻿using AgenticCommerce.Core.Commands;
+using AgenticCommerce.Core.Contracts;
+
+namespace AgenticCommerce.Core.Validators;
+
+public sealed class RemoveBasketItemCommandValidator: IRequestValidator<RemoveBasketItemCommand>
+{
+    public IDictionary<string, string[]> Validate(RemoveBasketItemCommand request)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (request.CustomerId == Guid.Empty)
+            errors[nameof(request.CustomerId)] = ["Customer ID is required."];
+        if (request.ProductId < 1)
+            errors[nameof(request.ProductId)] = ["Product ID must be at least 1."];
+        return errors;
+    }
+}
