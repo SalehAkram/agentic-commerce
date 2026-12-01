@@ -9,6 +9,8 @@ public sealed class AddBasketItemCommandValidator : IRequestValidator<AddBasketI
     public IDictionary<string, string[]> Validate(AddBasketItemCommand request)
     {
         var errors = new Dictionary<string, string[]>();
+        if (request.IdempotencyKey == Guid.Empty)
+            errors[nameof(request.IdempotencyKey)] = ["Idempotency key is required and must not be empty."];
         if (request.CustomerId == Guid.Empty)
             errors[nameof(request.CustomerId)] = ["Customer ID is required."];
         if (request.ProductId < 1)

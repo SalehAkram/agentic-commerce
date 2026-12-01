@@ -27,6 +27,7 @@ builder.Services.AddMediatR(configuration =>
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<RequestValidationExceptionHandler>();
+builder.Services.AddExceptionHandler<IdempotencyConflictExceptionHandler>();
 builder.Services.AddExceptionHandler<BasketConcurrencyExceptionHandler>();
 builder.Services.AddExceptionHandler<DomainRuleExceptionHandler>();
 builder.Services.AddExceptionHandler<ResourceNotFoundExceptionHandler>();

@@ -21,6 +21,7 @@ public static class SqlExtension
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IBasketRepository, BasketRepository>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<IIdempotencyRepository, IdempotencyRepository>();
         return services;
     }
 }

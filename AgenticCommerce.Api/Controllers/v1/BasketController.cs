@@ -30,17 +30,20 @@ public class BasketController(ISender sender, IUnitOfWork unitOfWork, IWebHostEn
     }
 
     [HttpPost("items")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<BasketResult>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<BasketResult>> AddItem([FromBody] AddBasketItemRequest request,
+        [FromHeader(Name = "Idempotency-Key"), System.ComponentModel.DataAnnotations.Required] Guid? idempotencyKey,
         CancellationToken cancellationToken = default)
     {
         if (!environment.IsDevelopment())
             return Problem(statusCode: StatusCodes.Status403Forbidden, detail: "Development customer access is disabled.");
 
         var customerId = await GetDevelopmentCustomerIdAsync(cancellationToken);
-        var result = await sender.Send(new AddBasketItemCommand(customerId, request.ProductId, request.Quantity), cancellationToken);
+        var result = await sender.Send(new AddBasketItemCommand(customerId, request.ProductId,
+            request.Quantity, idempotencyKey!.Value), cancellationToken);
         return Ok(result);
     }
 
