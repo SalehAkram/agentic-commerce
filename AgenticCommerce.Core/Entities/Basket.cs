@@ -8,6 +8,7 @@ public class Basket : Entity<int>, IAggregateRoot
     private readonly List<BasketItem> _items = [];
 
     public Guid CustomerId { get; private set; }
+    public byte[] Version { get; private set; } = [];
     public BasketStatus Status { get; private set; } = BasketStatus.Active;
     public DateTime UpdatedAtUtc { get; private set; }
     public IReadOnlyCollection<BasketItem> Items => _items.AsReadOnly();

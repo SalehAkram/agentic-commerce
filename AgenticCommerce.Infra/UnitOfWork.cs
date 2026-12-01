@@ -1,4 +1,7 @@
 using AgenticCommerce.Core.Contracts;
+using AgenticCommerce.Core.Entities;
+using AgenticCommerce.Core.Exceptions;
+using Microsoft.EntityFrameworkCore;
 
 namespace AgenticCommerce.Infra;
 
@@ -9,6 +12,16 @@ public sealed class UnitOfWork(AgenticCommerceDbContext context,
     public IBasketRepository BasketRepository { get; } = basketRepository;
     public ICustomerRepository CustomerRepository { get; } = customerRepository;
 
-    public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
-        => context.SaveChangesAsync(cancellationToken);
+    public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception)
+            when (exception.Entries.Any(entry => entry.Entity is Basket))
+        {
+            throw new BasketConcurrencyException(exception);
+        }
+    }
 }

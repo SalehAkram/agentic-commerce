@@ -10,6 +10,7 @@ public sealed class BasketConfiguration : IEntityTypeConfiguration<Basket>
     {
         builder.ToTable("Baskets");
         builder.HasKey(basket => basket.Id);
+        builder.Property(basket => basket.Version).IsRowVersion();
         builder.Property(basket => basket.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(basket => basket.UpdatedAtUtc).IsRequired();
         builder.HasOne<Customer>().WithMany().HasForeignKey(basket => basket.CustomerId)
