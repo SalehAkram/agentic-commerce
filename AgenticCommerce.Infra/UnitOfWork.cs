@@ -8,11 +8,13 @@ namespace AgenticCommerce.Infra;
 
 public sealed class UnitOfWork(AgenticCommerceDbContext context,
     IProductRepository productRepository, IBasketRepository basketRepository,
-    ICustomerRepository customerRepository, IIdempotencyRepository idempotencyRepository) : IUnitOfWork
+    ICustomerRepository customerRepository, IIdempotencyRepository idempotencyRepository,
+    IOrderRepository orderRepository) : IUnitOfWork
 {
     public IProductRepository ProductRepository { get; } = productRepository;
     public IBasketRepository BasketRepository { get; } = basketRepository;
     public ICustomerRepository CustomerRepository { get; } = customerRepository;
+    public IOrderRepository OrderRepository { get; } = orderRepository;
     public IIdempotencyRepository IdempotencyRepository { get; } = idempotencyRepository;
 
     public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
@@ -35,9 +37,9 @@ public sealed class UnitOfWork(AgenticCommerceDbContext context,
                 "Another request completed with this key. Retry the same request with the same key to retrieve its result.", exception);
         }
         catch (DbUpdateConcurrencyException exception)
-            when (exception.Entries.Any(entry => entry.Entity is Basket))
+
         {
-            throw new BasketConcurrencyException(exception);
+            throw new ConcurrencyConflictException(exception);
         }
     }
 }

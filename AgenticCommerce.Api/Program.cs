@@ -13,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddTransient<IRequestValidator<CheckoutBasketCommand>, CheckoutBasketCommandValidator>();
 builder.Services.AddTransient<BasketResultMapper>();
 builder.Services.AddTransient<IRequestValidator<GetBasketQuery>, GetBasketQueryValidator>();
 builder.Services.AddTransient<IRequestValidator<GetProductsQuery>, GetProductsQueryValidator>();
@@ -28,7 +29,7 @@ builder.Services.AddMediatR(configuration =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<RequestValidationExceptionHandler>();
 builder.Services.AddExceptionHandler<IdempotencyConflictExceptionHandler>();
-builder.Services.AddExceptionHandler<BasketConcurrencyExceptionHandler>();
+builder.Services.AddExceptionHandler<ConcurrencyConflictExceptionHandler>();
 builder.Services.AddExceptionHandler<DomainRuleExceptionHandler>();
 builder.Services.AddExceptionHandler<ResourceNotFoundExceptionHandler>();
 builder.Services.AddSqlServer(builder.Configuration);

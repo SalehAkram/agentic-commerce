@@ -11,6 +11,7 @@ namespace AgenticCommerce.Infra.Configurations
             builder.ToTable("Products");
 
             builder.HasKey(product => product.Id);
+            builder.Property(product => product.Version).IsRowVersion();
 
             builder.Property(product => product.Id)
                 .ValueGeneratedOnAdd();

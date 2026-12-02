@@ -62,9 +62,22 @@ public class Basket : Entity<int>, IAggregateRoot
         }
     }
 
+    public void MarkCheckedOut()
+    {
+        EnsureActive();
+
+        if (_items.Count == 0)
+        {
+            throw new DomainRuleException("An empty basket cannot be checked out.", nameof(Items));
+        }
+
+        Status = BasketStatus.CheckedOut;
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
+
     private void EnsureActive()
     {
         if (Status != BasketStatus.Active)
-            throw new InvalidOperationException("Only active baskets can be modified.");
+            throw new DomainRuleException("Only active baskets can be modified.", nameof(Status));
     }
 }

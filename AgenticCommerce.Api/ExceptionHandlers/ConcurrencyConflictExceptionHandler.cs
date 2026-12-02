@@ -4,12 +4,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AgenticCommerce.Api.ExceptionHandlers;
 
-public sealed class BasketConcurrencyExceptionHandler : IExceptionHandler
+public sealed class ConcurrencyConflictExceptionHandler : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception,
         CancellationToken cancellationToken)
     {
-        if (exception is not BasketConcurrencyException concurrencyException)
+        if (exception is not ConcurrencyConflictException concurrencyException)
         {
             return false;
         }
@@ -17,7 +17,7 @@ public sealed class BasketConcurrencyExceptionHandler : IExceptionHandler
         var problem = new ProblemDetails
         {
             Status = StatusCodes.Status409Conflict,
-            Title = "Basket concurrency conflict.",
+            Title = "Concurrency conflict.",
             Detail = concurrencyException.Message
         };
 
