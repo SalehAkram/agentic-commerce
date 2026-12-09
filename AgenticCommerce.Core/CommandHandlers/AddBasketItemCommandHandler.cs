@@ -5,6 +5,7 @@ using AgenticCommerce.Core.Contracts;
 using AgenticCommerce.Core.Dtos;
 using AgenticCommerce.Core.Entities;
 using AgenticCommerce.Core.Exceptions;
+using AgenticCommerce.Core.Helpers;
 using AgenticCommerce.Core.Services;
 using MediatR;
 
@@ -14,7 +15,7 @@ public class AddBasketItemCommandHandler(IUnitOfWork unitOfWork, BasketResultMap
 {
     public async Task<BasketResult> Handle(AddBasketItemCommand request, CancellationToken cancellationToken)
     {
-        const string operation = "AddBasketItem";
+        const string operation = Operations.AddBasketItem;
         // An explicit, stable JSON shape avoids culture-dependent fingerprints.
         var requestBytes = JsonSerializer.SerializeToUtf8Bytes(new { request.ProductId, request.Quantity });
         var requestHash = Convert.ToHexString(SHA256.HashData(requestBytes));
