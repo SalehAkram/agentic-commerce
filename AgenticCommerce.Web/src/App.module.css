@@ -1,0 +1,16 @@
+.storefront {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(21rem, 26rem);
+  align-items: start;
+  gap: 1.5rem;
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+@media (max-width: 1050px) {
+  .storefront {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+}

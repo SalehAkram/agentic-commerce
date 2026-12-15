@@ -111,3 +111,12 @@
   outline: 3px solid #2563eb;
   outline-offset: 3px;
 }
+
+/* Compact catalogue alongside the basket. */
+.page { max-width:none; min-width:0; padding:0; }
+.header { margin-bottom:1.25rem; padding:1.5rem 2rem; border-radius:1rem; }
+.brandRow { padding-bottom:1rem; }
+.hero { padding-top:1.5rem; }
+.eyebrow { margin-bottom:.75rem; font-size:.8rem; }
+.title { font-size:clamp(2rem,3.5vw,3.25rem); }
+.intro { margin-top:1rem; font-size:1rem; line-height:1.5; }
