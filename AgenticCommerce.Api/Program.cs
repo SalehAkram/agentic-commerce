@@ -1,4 +1,6 @@
 using AgenticCommerce.Infra;
+using AgenticCommerce.Infra.AI;
+using Microsoft.Extensions.Options;
 using AgenticCommerce.Core.Behaviors;
 using AgenticCommerce.Core.Contracts;
 using AgenticCommerce.Core.Validators;
@@ -13,6 +15,21 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddOptions<OllamaOptions>()
+    .Bind(builder.Configuration.GetSection(OllamaOptions.SectionName))
+    .Validate(options => Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps),
+        "Ollama:BaseUrl must be an absolute HTTP or HTTPS URL.")
+    .Validate(options => !string.IsNullOrWhiteSpace(options.Model), "Ollama:Model is required.")
+    .Validate(options => options.TimeoutSeconds > 0, "Ollama:TimeoutSeconds must be positive.")
+    .ValidateOnStart();
+builder.Services.AddHttpClient<ILanguageModelClient, OllamaLanguageModelClient>((provider, client) =>
+{
+    var options = provider.GetRequiredService<IOptions<OllamaOptions>>().Value;
+    client.BaseAddress = new Uri(options.BaseUrl.TrimEnd('/') + "/");
+    client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+});
+builder.Services.AddSingleton(provider => provider.GetRequiredService<IOptions<OllamaOptions>>().Value);
 builder.Services.AddTransient<IRequestValidator<CheckoutBasketCommand>, CheckoutBasketCommandValidator>();
 builder.Services.AddTransient<BasketResultMapper>();
 builder.Services.AddTransient<IRequestValidator<GetBasketQuery>, GetBasketQueryValidator>();
