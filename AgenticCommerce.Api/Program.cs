@@ -15,6 +15,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddTransient<IRequestValidator<ChatQuery>, ChatQueryValidator>();
+builder.Services.AddExceptionHandler<ModelServiceExceptionHandler>();
 builder.Services.AddOptions<OllamaOptions>()
     .Bind(builder.Configuration.GetSection(OllamaOptions.SectionName))
     .Validate(options => Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var uri)
@@ -24,7 +26,7 @@ builder.Services.AddOptions<OllamaOptions>()
     .Validate(options => options.TimeoutSeconds > 0, "Ollama:TimeoutSeconds must be positive.")
     .ValidateOnStart();
 builder.Services.AddHttpClient<ILanguageModelClient, OllamaLanguageModelClient>((provider, client) =>
-{
+{ 
     var options = provider.GetRequiredService<IOptions<OllamaOptions>>().Value;
     client.BaseAddress = new Uri(options.BaseUrl.TrimEnd('/') + "/");
     client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
