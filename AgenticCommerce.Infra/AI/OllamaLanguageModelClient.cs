@@ -26,7 +26,7 @@ public class OllamaLanguageModelClient : ILanguageModelClient
             Model = _options.Model,
             Messages = [new OllamaMessage { Role = "user", Content = prompt }],
             Stream = false,
-            Think = false
+            Think = true
         };
 
         try
