@@ -1,6 +1,6 @@
-﻿using AgenticCommerce.Core.Dtos;
+using AgenticCommerce.Core.Dtos;
 
-namespace AgenticCommerce.Core.Contracts;
+namespace AgenticCommerce.Core.Contracts.AI;
 
 public interface ILanguageModelClient
 {

@@ -3,8 +3,10 @@ using AgenticCommerce.Infra.AI;
 using Microsoft.Extensions.Options;
 using AgenticCommerce.Core.Behaviors;
 using AgenticCommerce.Core.Contracts;
+using AgenticCommerce.Core.Contracts.AI;
 using AgenticCommerce.Core.Validators;
 using AgenticCommerce.Api.ExceptionHandlers;
+using AgenticCommerce.Api.Extensions;
 using AgenticCommerce.Core.Queries;
 using AgenticCommerce.Core.Services;
 using AgenticCommerce.Infra.Seeding;
@@ -17,6 +19,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddTransient<IRequestValidator<ChatQuery>, ChatQueryValidator>();
 builder.Services.AddExceptionHandler<ModelServiceExceptionHandler>();
+builder.Services.AddAgentTools();
 builder.Services.AddOptions<OllamaOptions>()
     .Bind(builder.Configuration.GetSection(OllamaOptions.SectionName))
     .Validate(options => Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var uri)

@@ -1,4 +1,4 @@
-﻿using AgenticCommerce.Core.Contracts;
+using AgenticCommerce.Core.Contracts.AI;
 using AgenticCommerce.Core.Dtos;
 using AgenticCommerce.Core.Queries;
 using MediatR;

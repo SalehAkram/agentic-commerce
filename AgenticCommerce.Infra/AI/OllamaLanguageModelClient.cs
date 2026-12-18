@@ -1,6 +1,6 @@
 using AgenticCommerce.Core.Exceptions;
 using System.Text.Json;
-using AgenticCommerce.Core.Contracts;
+using AgenticCommerce.Core.Contracts.AI;
 using AgenticCommerce.Core.Dtos;
 using System.Net.Http.Json;
 
