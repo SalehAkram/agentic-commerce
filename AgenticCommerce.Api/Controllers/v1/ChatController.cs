@@ -1,5 +1,5 @@
 using AgenticCommerce.Api.Dtos.v1.Requests;
-using AgenticCommerce.Core.Dtos;
+using AgenticCommerce.Api.Dtos.v1.Responses;
 using AgenticCommerce.Core.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -18,14 +18,14 @@ public class ChatController : ControllerBase
     }
 
     [HttpPost]
-    [ProducesResponseType<ModelReply>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ChatResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status504GatewayTimeout)]
-    public async Task<ActionResult<ModelReply>> Chat([FromBody] ChatRequest request,
+    public async Task<ActionResult<ChatResponse>> Chat([FromBody] ChatRequest request,
         CancellationToken cancellationToken)
     {
         var result = await _sender.Send(new ChatQuery(request.Prompt), cancellationToken);
-        return Ok(result);
+        return Ok(new ChatResponse(result.Content));
     }
 }

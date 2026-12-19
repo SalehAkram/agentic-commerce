@@ -10,6 +10,9 @@ public sealed class OllamaChatRequest
     [JsonPropertyName("messages")]
     public IReadOnlyList<OllamaMessage> Messages { get; init; } = [];
 
+    [JsonPropertyName("tools")]
+    public IReadOnlyList<OllamaTool> Tools { get; init; } = [];
+
     [JsonPropertyName("stream")]
     public bool Stream { get; init; }
 

@@ -1,4 +1,4 @@
-using AgenticCommerce.Core.Contracts.AI;
+using AgenticCommerce.Core.AI;
 using AgenticCommerce.Core.Dtos;
 using AgenticCommerce.Core.Queries;
 using MediatR;
@@ -7,14 +7,14 @@ namespace AgenticCommerce.Core.QueryHandlers;
 
 public sealed class ChatQueryHandler: IRequestHandler<ChatQuery, ModelReply>
 {
-    private readonly ILanguageModelClient _languageModelClient;
-    public ChatQueryHandler(ILanguageModelClient languageModelClient)
+    private readonly AgentOrchestrator _orchestrator;
+    public ChatQueryHandler(AgentOrchestrator orchestrator)
     {
-        _languageModelClient = languageModelClient;
+        _orchestrator = orchestrator;
     }
     public async Task<ModelReply> Handle(ChatQuery request, CancellationToken cancellationToken)
     {
-        var modelReply = await _languageModelClient.InferAsync(request.Prompt, cancellationToken);
+        var modelReply = await _orchestrator.RunAsync(request.Prompt, cancellationToken);
         return modelReply;
     }
 }

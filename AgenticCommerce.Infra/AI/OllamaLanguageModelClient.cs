@@ -17,14 +17,16 @@ public class OllamaLanguageModelClient : ILanguageModelClient
         _options = options;
     }
 
-    public async Task<ModelReply> InferAsync(string prompt, CancellationToken cancellationToken = default)
+    public async Task<ModelReply> InferAsync(
+        IReadOnlyList<ModelMessage> messages,
+        IReadOnlyList<ToolDefinition> tools,
+        CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(prompt);
-
         var request = new OllamaChatRequest
         {
             Model = _options.Model,
-            Messages = [new OllamaMessage { Role = "user", Content = prompt }],
+            Messages = messages.Select(MapMessage).ToArray(),
+            Tools = tools.Select(tool => new OllamaTool(tool)).ToArray(),
             Stream = false,
             Think = true
         };
@@ -36,12 +38,17 @@ public class OllamaLanguageModelClient : ILanguageModelClient
 
             var result = await response.Content.ReadFromJsonAsync<OllamaChatResponse>(cancellationToken);
             if (result is null || !result.Done || result.Message?.Role != "assistant" ||
-                string.IsNullOrWhiteSpace(result.Message.Content))
+                (string.IsNullOrWhiteSpace(result.Message.Content) &&
+                    (tools.Count == 0 || result.Message.ToolCalls is not { Length: > 0 })))
             {
                 throw new ModelServiceException(false);
             }
 
-            return new ModelReply(result.Message.Content);
+            return new ModelReply(result.Message.Content ?? string.Empty)
+            {
+                ToolCalls = result.Message.ToolCalls?.Select(MapToolCall).ToArray() ?? [],
+                Thinking = result.Message.Thinking
+            };
         }
         catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
@@ -55,5 +62,45 @@ public class OllamaLanguageModelClient : ILanguageModelClient
         {
             throw new ModelServiceException(false, exception);
         }
+    }
+
+    private static OllamaMessage MapMessage(ModelMessage message)
+    {
+        return new OllamaMessage
+        {
+            Role = message.Role,
+            Content = message.Content,
+            ToolName = message.ToolName,
+            Thinking = message.Thinking,
+            ToolCalls = message.ToolCalls.Count == 0
+                ? null
+                : message.ToolCalls.Select(call => JsonSerializer.SerializeToElement(new
+                {
+                    type = "function",
+                    function = new { name = call.Name, arguments = call.Arguments }
+                })).ToArray()
+        };
+    }
+
+    private static ModelToolCall MapToolCall(JsonElement toolCall)
+    {
+        if (toolCall.ValueKind != JsonValueKind.Object ||
+            !toolCall.TryGetProperty("function", out var function) ||
+            function.ValueKind != JsonValueKind.Object ||
+            !function.TryGetProperty("name", out var name) ||
+            name.ValueKind != JsonValueKind.String ||
+            !function.TryGetProperty("arguments", out var arguments) ||
+            arguments.ValueKind != JsonValueKind.Object)
+        {
+            throw new JsonException("Ollama returned an invalid tool call.");
+        }
+
+        var toolName = name.GetString();
+        if (string.IsNullOrWhiteSpace(toolName))
+        {
+            throw new JsonException("Ollama returned a tool call without a name.");
+        }
+
+        return new ModelToolCall(toolName, arguments);
     }
 }
