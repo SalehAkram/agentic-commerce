@@ -20,12 +20,13 @@ public class ChatController : ControllerBase
     [HttpPost]
     [ProducesResponseType<ChatResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status504GatewayTimeout)]
     public async Task<ActionResult<ChatResponse>> Chat([FromBody] ChatRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await _sender.Send(new ChatQuery(request.Prompt), cancellationToken);
-        return Ok(new ChatResponse(result.Content));
+        var result = await _sender.Send(new ChatQuery(request.Prompt, request.ConversationId), cancellationToken);
+        return Ok(new ChatResponse(result.ConversationId, result.Content));
     }
 }

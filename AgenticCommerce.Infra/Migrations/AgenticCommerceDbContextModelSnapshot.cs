@@ -86,6 +86,56 @@ namespace AgenticCommerce.Infra.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AgenticCommerce.Core.Entities.Conversation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Conversations", (string)null);
+                });
+
+            modelBuilder.Entity("AgenticCommerce.Core.Entities.ConversationMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<int>("SequenceNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId", "SequenceNumber")
+                        .IsUnique();
+
+                    b.ToTable("ConversationMessages", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ConversationMessages_Role", "[Role] IN ('user', 'assistant')");
+
+                            t.HasCheckConstraint("CK_ConversationMessages_SequenceNumber", "[SequenceNumber] > 0");
+                        });
+                });
+
             modelBuilder.Entity("AgenticCommerce.Core.Entities.Customer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -285,6 +335,15 @@ namespace AgenticCommerce.Infra.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("AgenticCommerce.Core.Entities.ConversationMessage", b =>
+                {
+                    b.HasOne("AgenticCommerce.Core.Entities.Conversation", null)
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("AgenticCommerce.Core.Entities.IdempotencyRecord", b =>
                 {
                     b.HasOne("AgenticCommerce.Core.Entities.Customer", null)
@@ -321,6 +380,11 @@ namespace AgenticCommerce.Infra.Migrations
             modelBuilder.Entity("AgenticCommerce.Core.Entities.Basket", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("AgenticCommerce.Core.Entities.Conversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("AgenticCommerce.Core.Entities.Order", b =>

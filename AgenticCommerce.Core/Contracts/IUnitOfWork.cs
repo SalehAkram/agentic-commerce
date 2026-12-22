@@ -7,6 +7,7 @@ public interface IUnitOfWork
     ICustomerRepository CustomerRepository { get; }
     IOrderRepository OrderRepository { get; }
     IIdempotencyRepository IdempotencyRepository { get; }
+    IConversationRepository ConversationRepository { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 

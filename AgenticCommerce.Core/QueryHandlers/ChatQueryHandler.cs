@@ -5,16 +5,15 @@ using MediatR;
 
 namespace AgenticCommerce.Core.QueryHandlers;
 
-public sealed class ChatQueryHandler: IRequestHandler<ChatQuery, ModelReply>
+public sealed class ChatQueryHandler : IRequestHandler<ChatQuery, ChatResult>
 {
     private readonly AgentOrchestrator _orchestrator;
     public ChatQueryHandler(AgentOrchestrator orchestrator)
     {
         _orchestrator = orchestrator;
     }
-    public async Task<ModelReply> Handle(ChatQuery request, CancellationToken cancellationToken)
+    public Task<ChatResult> Handle(ChatQuery request, CancellationToken cancellationToken)
     {
-        var modelReply = await _orchestrator.RunAsync(request.Prompt, cancellationToken);
-        return modelReply;
+        return _orchestrator.RunAsync(request.Prompt, request.ConversationId, cancellationToken);
     }
 }

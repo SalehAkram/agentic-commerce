@@ -23,6 +23,7 @@ public static class SqlExtension
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IIdempotencyRepository, IdempotencyRepository>();
+        services.AddScoped<IConversationRepository, ConversationRepository>();
         return services;
     }
 }

@@ -13,7 +13,7 @@ public static class ProductSeeder
         }
 
         context.Products.AddRange(
-            new Product("Everyday Trainers", "Lightweight trainers for everyday wear.", 59.99m, 20),
+            new Product("Everyday Trainers", "Lightweight casual shoes for everyday wear.", 59.99m, 20),
             new Product("Running Shoes", "Cushioned shoes for road running.", 109.99m, 12),
             new Product("Cotton T-Shirt", "A breathable cotton crew-neck T-shirt.", 19.99m, 50),
             new Product("Sports Backpack", "A compact backpack for gym essentials.", 34.50m, 8),
