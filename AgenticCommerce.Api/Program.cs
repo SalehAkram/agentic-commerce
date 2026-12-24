@@ -22,6 +22,8 @@ builder.Services.AddTransient<IRequestValidator<ChatQuery>, ChatQueryValidator>(
 builder.Services.AddExceptionHandler<ModelServiceExceptionHandler>();
 builder.Services.AddAgentTools();
 builder.Services.AddScoped<AgentOrchestrator>();
+builder.Services.AddTransient<ConversationMessageMapper>();
+builder.Services.AddTransient<ShoppingResponseFormatter>();
 builder.Services.AddOptions<OllamaOptions>()
     .Bind(builder.Configuration.GetSection(OllamaOptions.SectionName))
     .Validate(options => Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var uri)

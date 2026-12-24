@@ -5,11 +5,15 @@ using AgenticCommerce.Core.Dtos;
 using AgenticCommerce.Core.Entities;
 using AgenticCommerce.Core.Exceptions;
 using System.Text.Json;
-using System.Globalization;
 
 namespace AgenticCommerce.Core.AI;
 
-public sealed class AgentOrchestrator(ILanguageModelClient languageModelClient,ToolRegistry toolRegistry,IUnitOfWork unitOfWork)
+public sealed class AgentOrchestrator(
+    ILanguageModelClient languageModelClient,
+    ToolRegistry toolRegistry,
+    IUnitOfWork unitOfWork,
+    ConversationMessageMapper messageMapper,
+    ShoppingResponseFormatter responseFormatter)
 {
     private const string ShoppingInstructions = """
         You are the AgenticCommerce shopping assistant.
@@ -33,31 +37,15 @@ public sealed class AgentOrchestrator(ILanguageModelClient languageModelClient,T
                 ?? throw new ConversationNotFoundException(id)
             : new Conversation();
 
-        var messages = conversation.Messages
-            .OrderBy(message => message.SequenceNumber)
-            .Select(message => new ModelMessage(message.Role, message.Content)
-            {
-                ToolCalls = message.ToolCallsJson is null
-                    ? []
-                    : JsonSerializer.Deserialize<ModelToolCall[]>(message.ToolCallsJson)!,
-                ToolName = message.ToolName,
-                Thinking = message.Thinking
-            })
-            .ToList();
+        var messages = messageMapper.ToModelMessages(conversation.Messages);
         messages.Insert(0, new ModelMessage("system", ShoppingInstructions));
         var exchangeStart = messages.Count;
         messages.Add(new ModelMessage("user", prompt));
 
         var (reply, basket) = await GetAnswerAsync(messages, context, cancellationToken);
         messages.Add(new ModelMessage("assistant", reply.Content));
-        conversation.AppendExchange(messages
-            .Skip(exchangeStart)
-            .Where(message => message.Role != "system")
-            .Select(message => new ConversationMessageContent(
-                message.Role, message.Content,
-                message.ToolCalls.Count == 0 ? null : JsonSerializer.Serialize(message.ToolCalls),
-                message.ToolName, message.Thinking))
-            .ToArray());
+        var exchange = messageMapper.ToConversationMessages(messages.Skip(exchangeStart));
+        conversation.AppendExchange(exchange);
 
         if (conversationId is null)
         {
@@ -100,7 +88,7 @@ public sealed class AgentOrchestrator(ILanguageModelClient languageModelClient,T
             {
                 if (latestSearch is not null)
                 {
-                    return (new ModelReply(FormatSearchResult(latestSearch)), null);
+                    return (new ModelReply(responseFormatter.FormatSearchResult(latestSearch)), null);
                 }
 
                 if (iteration == 0 && !finalCall)
@@ -187,31 +175,11 @@ public sealed class AgentOrchestrator(ILanguageModelClient languageModelClient,T
 
             if (completedBasket is not null)
             {
-                return (new ModelReply(FormatBasketResult(completedBasket)), completedBasket);
+                return (new ModelReply(responseFormatter.FormatBasketResult(completedBasket)), completedBasket);
             }
         }
 
         throw new ModelServiceException(false);
     }
 
-    private static string FormatSearchResult(GetProductsResult result)
-    {
-        if (result.Items.Count == 0)
-        {
-            return "I found no matching products. Your basket hasn't been changed.";
-        }
-
-        var products = result.Items.Select(product =>
-            $"- **{product.Name}** (ID: {product.Id}) — {product.Price.ToString("C", CultureInfo.GetCultureInfo("en-GB"))}, {product.StockQuantity} in stock");
-        var productLabel = result.TotalCount == 1 ? "product" : "products";
-        return $"I found {result.TotalCount} matching {productLabel} (page {result.PageNumber}):\n\n" +
-            string.Join("\n", products) + "\n\nYour basket hasn't been changed. Tell me which product to add.";
-    }
-
-    private static string FormatBasketResult(BasketResult basket)
-    {
-        var items = basket.Items.Select(item =>
-            $"- **{item.Name}** — quantity {item.Quantity}");
-        return "Basket update confirmed. Basket quantities recorded for this operation:\n\n" + string.Join("\n", items);
-    }
 }
