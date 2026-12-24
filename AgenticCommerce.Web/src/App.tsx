@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ProductsPage } from './pages/ProductsPage/ProductsPage'
 import { BasketPanel } from './components/BasketPanel/BasketPanel'
+import { ChatPanel } from './components/ChatPanel/ChatPanel'
 import * as api from './api/basketApi'
 import type { Basket, Order } from './models/Basket'
 import styles from './App.module.css'
@@ -74,6 +75,7 @@ function App() {
         onRefresh={() => void refresh()} onChange={(id, quantity) => void edit(id, quantity)} onRemove={id => void edit(id)}
         onCheckout={() => { if (basket?.id) void execute({ kind: 'checkout', basketId: basket.id, key: crypto.randomUUID() }) }}
         onRetry={pending ? () => void execute(pending) : undefined} />
+      <ChatPanel />
     </div>
   )
 }
