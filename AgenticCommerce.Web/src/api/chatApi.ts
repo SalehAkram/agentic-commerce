@@ -1,9 +1,16 @@
 import type { ChatRequest, ChatResponse } from '../models/Chat'
 
-export async function sendChat(request: ChatRequest, signal: AbortSignal): Promise<ChatResponse> {
+export async function sendChat(
+  request: ChatRequest,
+  idempotencyKey: string,
+  signal: AbortSignal,
+): Promise<ChatResponse> {
   const response = await fetch('/api/v1/chat', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'Idempotency-Key': idempotencyKey,
+    },
     body: JSON.stringify(request),
     signal,
   })

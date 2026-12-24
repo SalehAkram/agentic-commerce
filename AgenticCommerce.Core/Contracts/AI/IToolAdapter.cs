@@ -6,5 +6,7 @@ public interface IToolAdapter
 {
     ToolDefinition Definition { get; }
 
-    Task<object> ExecuteAsync(JsonElement arguments, CancellationToken cancellationToken = default);
+    bool IsWriteOperation { get; }
+
+    Task<object> ExecuteAsync(JsonElement arguments, ToolExecutionContext context, CancellationToken cancellationToken = default);
 }

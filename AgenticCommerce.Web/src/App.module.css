@@ -1,16 +1,53 @@
-.storefront {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(21rem, 26rem);
-  align-items: start;
-  gap: 1.5rem;
-  max-width: 100rem;
-  margin: 0 auto;
-  padding: 1.5rem;
+.app { min-height: 100dvh; }
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  max-width: 86rem;
+  margin: auto;
+  min-height: 5.5rem;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid #dfe5ee;
 }
-
-@media (max-width: 1050px) {
-  .storefront {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1rem;
-  }
+.brand { color: #172b50; font-size: 1.3rem; font-weight: 800; letter-spacing: -.055em; text-decoration: none; }
+.brand span { color: #5278ad; }
+.links { display: flex; gap: .4rem; margin: 0 auto; }
+.links a { padding: .6rem 1.25rem; color: #5e6d82; border-radius: 2rem; text-decoration: none; font-size: .9rem; }
+.links a[aria-current="page"] { background: #e8eef8; color: #172b50; font-weight: 650; }
+.links a:hover { color: #172b50; background: #eff3f9; }
+.basketButton { display: flex; align-items: center; gap: .8rem; padding: .55rem .65rem .55rem 1rem; border: 1px solid #cdd6e4; border-radius: 2rem; color: #172b50; background: white; cursor: pointer; font-size: .85rem; }
+.basketButton span { display: grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 .35rem; border-radius: 50%; background: #172b50; color: white; font-size: .75rem; }
+.storefront { max-width: 86rem; margin: 0 auto; padding: 2rem; }
+.view[hidden], .chatPage[hidden] { display: none; }
+.chatPage { max-width: 62rem; margin: 0 auto; }
+.feedback { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 1.25rem; padding: .8rem 1.2rem; background: #eaf1fb; border: 1px solid #d1dff2; border-radius: .75rem; font-size: .875rem; }
+.feedback p { margin: 0; }
+.feedback button { border: 0; background: transparent; color: #274b8b; cursor: pointer; white-space: nowrap; text-decoration: underline; }
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(29rem, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  color: #172033;
+  background: white;
+  box-shadow: -1rem 0 4rem #172b5026;
+  overflow-y: auto;
+}
+.drawer::backdrop { background: #101b2e65; backdrop-filter: blur(3px); }
+.drawerHeader { display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 1.5rem; border-bottom: 1px solid #e2e8f0; color: #6b7890; font-size: .8rem; }
+.drawerHeader button { display: flex; align-items: center; gap: .7rem; padding: .4rem .65rem; background: #f1f5fa; border: 0; border-radius: .5rem; color: #172b50; cursor: pointer; }
+.drawerHeader button span { font-size: 1.3rem; line-height: 1; }
+.app button:focus-visible, .app a:focus-visible { outline: 3px solid #81a9ef; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .navigation { gap: .5rem; min-height: 5rem; padding: .85rem 1rem; flex-wrap: wrap; }
+  .brand { font-size: 1.05rem; }
+  .links { order: 3; width: 100%; justify-content: center; }
+  .links a { padding: .4rem 1.5rem; }
+  .basketButton { margin-left: auto; font-size: .8rem; padding: .35rem .45rem .35rem .8rem; }
+  .storefront { padding: 1rem; }
 }

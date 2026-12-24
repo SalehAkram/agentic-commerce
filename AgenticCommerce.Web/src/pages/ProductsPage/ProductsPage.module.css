@@ -19,36 +19,6 @@
   box-shadow: 0 1.5rem 3rem -2rem #10203980;
 }
 
-.brandRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid #ffffff26;
-}
-
-.brand {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-}
-
-.brand span {
-  color: #8dbfff;
-}
-
-.tag {
-  padding: 0.4rem 0.75rem;
-  border: 1px solid #ffffff40;
-  border-radius: 2rem;
-  color: #d0e2ff;
-  font-size: 0.875rem;
-  letter-spacing: 0.1em;
-}
-
 .hero {
   padding-top: clamp(2rem, 5vw, 4rem);
 }
@@ -112,11 +82,10 @@
   outline-offset: 3px;
 }
 
-/* Compact catalogue alongside the basket. */
+/* The catalogue uses the full page width. */
 .page { max-width:none; min-width:0; padding:0; }
-.header { margin-bottom:1.25rem; padding:1.5rem 2rem; border-radius:1rem; }
-.brandRow { padding-bottom:1rem; }
-.hero { padding-top:1.5rem; }
+.header { margin-bottom:2rem; padding:clamp(1.5rem,4vw,3rem); border-radius:1.5rem; }
+.hero { padding-top:0; }
 .eyebrow { margin-bottom:.75rem; font-size:.8rem; }
 .title { font-size:clamp(2rem,3.5vw,3.25rem); }
 .intro { margin-top:1rem; font-size:1rem; line-height:1.5; }

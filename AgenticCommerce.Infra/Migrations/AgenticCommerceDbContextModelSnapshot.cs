@@ -123,6 +123,17 @@ namespace AgenticCommerce.Infra.Migrations
                     b.Property<int>("SequenceNumber")
                         .HasColumnType("int");
 
+                    b.Property<string>("Thinking")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToolCallsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ToolName")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ConversationId", "SequenceNumber")
@@ -130,7 +141,7 @@ namespace AgenticCommerce.Infra.Migrations
 
                     b.ToTable("ConversationMessages", null, t =>
                         {
-                            t.HasCheckConstraint("CK_ConversationMessages_Role", "[Role] IN ('user', 'assistant')");
+                            t.HasCheckConstraint("CK_ConversationMessages_Role", "[Role] IN ('user', 'assistant', 'tool')");
 
                             t.HasCheckConstraint("CK_ConversationMessages_SequenceNumber", "[SequenceNumber] > 0");
                         });

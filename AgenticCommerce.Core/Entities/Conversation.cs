@@ -17,17 +17,30 @@ public sealed class Conversation : Entity<Guid>, IAggregateRoot
 
     public void AppendExchange(string prompt, string answer)
     {
-        var lastSequenceNumber = _messages.Max(message => (int?)message.SequenceNumber) ?? 0;
-        var userSequenceNumber = checked(lastSequenceNumber + 1);
-        var assistantSequenceNumber = checked(userSequenceNumber + 1);
+        AppendExchange([
+            new ConversationMessageContent("user", prompt),
+            new ConversationMessageContent("assistant", answer)
+        ]);
+    }
 
-        var userMessage = new ConversationMessage(
-            Id, userSequenceNumber, "user", prompt);
+    public void AppendExchange(IReadOnlyList<ConversationMessageContent> exchange)
+    {
+        ArgumentNullException.ThrowIfNull(exchange);
+        if (exchange.Count < 2 || exchange[0].Role != "user" || exchange[^1].Role != "assistant")
+        {
+            throw new ArgumentException("An exchange must begin with a user and end with an assistant.", nameof(exchange));
+        }
 
-        var assistantMessage = new ConversationMessage(
-            Id, assistantSequenceNumber, "assistant", answer);
+        var sequence = _messages.Max(message => (int?)message.SequenceNumber) ?? 0;
+        var messages = new List<ConversationMessage>();
+        foreach (var message in exchange)
+        {
+            sequence = checked(sequence + 1);
+            messages.Add(new ConversationMessage(
+                Id, sequence, message.Role, message.Content,
+                message.ToolCallsJson, message.ToolName, message.Thinking));
+        }
 
-        _messages.Add(userMessage);
-        _messages.Add(assistantMessage);
+        _messages.AddRange(messages);
     }
 }

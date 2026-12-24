@@ -62,7 +62,9 @@ public class SearchProductsAdapter(ISender sender) : IToolAdapter
 
     public ToolDefinition Definition { get; } = SearchDefinition;
 
-    public async Task<object> ExecuteAsync(JsonElement arguments, CancellationToken cancellationToken = default)
+    public bool IsWriteOperation => false;
+
+    public async Task<object> ExecuteAsync(JsonElement arguments, ToolExecutionContext context, CancellationToken cancellationToken = default)
     {
         if (arguments.ValueKind != JsonValueKind.Object)
         {

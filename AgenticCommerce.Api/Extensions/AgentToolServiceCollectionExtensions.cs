@@ -8,6 +8,7 @@ public static class AgentToolServiceCollectionExtensions
     public static IServiceCollection AddAgentTools(this IServiceCollection services)
     {
         services.AddScoped<IToolAdapter, SearchProductsAdapter>();
+        services.AddScoped<IToolAdapter, AddBasketItemAdapter>();
         services.AddScoped<ToolRegistry>();
 
         return services;

@@ -70,10 +70,6 @@ export function ProductsPage({ onAdd, basketBusy }: { onAdd: (productId: number,
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <div className={styles.brandRow}>
-          <p className={styles.brand}>Agentic<span>Commerce</span></p>
-          <span className={styles.tag}>THE COLLECTION</span>
-        </div>
         <div className={styles.hero}>
           <p className={styles.eyebrow}>EVERYDAY ESSENTIALS. EXTRAORDINARY POSSIBILITIES.</p>
           <h1 className={styles.title}>Find your next<br /><span>everyday favourite.</span></h1>
