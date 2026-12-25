@@ -17,6 +17,95 @@ public sealed class AgentOrchestratorTests
     private readonly OrchestratorScenario _scenario = new();
     private CancellationToken CancellationToken => TestContext.Current.CancellationToken;
 
+    [Theory]
+    [InlineData("Too expensive. Show me cheaper ones.", ChatIntent.Shopping, false)]
+    [InlineData("Too expensive. Not interested. Thanks for your help.", ChatIntent.GeneralConversation, false)]
+    [InlineData("Thanks, add the trainers.", ChatIntent.Shopping, true)]
+    [InlineData("Thanks, goodbye.", ChatIntent.GeneralConversation, false)]
+    public async Task FollowUp_UsesLatestIntent_WhilePreservingShoppingHistory(
+        string prompt, ChatIntent intent, bool addsItem)
+    {
+        var conversation = _scenario.ExistingConversation();
+        _scenario.IntentClassifier.Setup(classifier => classifier.ClassifyAsync(
+                It.IsAny<IReadOnlyList<ModelMessage>>(), It.IsAny<CancellationToken>()))
+            .Callback<IReadOnlyList<ModelMessage>, CancellationToken>((messages, _) =>
+            {
+                Assert.Equal(prompt, messages.Last().Content);
+                Assert.Contains(messages, message =>
+                    message.Role == "tool" && message.ToolName == "search_products");
+            })
+            .ReturnsAsync(intent);
+
+        const string acknowledgement = "You're welcome! Let me know if you'd like help another time.";
+        if (intent == ChatIntent.GeneralConversation)
+        {
+            _scenario.ReplyWith(new ModelReply(acknowledgement));
+        }
+        else if (addsItem)
+        {
+            _scenario.ReplyWith(ToolReply(AddCall()));
+        }
+        else
+        {
+            _scenario.ReplyWith(ToolReply(SearchCall()), new ModelReply("Search complete."));
+        }
+
+        var result = await _scenario.Orchestrator.RunAsync(
+            prompt, conversation.Id, _scenario.Context, CancellationToken);
+
+        Assert.Equal(conversation.Id, result.ConversationId);
+        if (intent == ChatIntent.GeneralConversation)
+        {
+            Assert.Equal(acknowledgement, result.Content);
+            Assert.Empty(Assert.Single(_scenario.Inferences).Tools);
+            Assert.Null(result.Basket);
+            _scenario.Sender.VerifyNoOtherCalls();
+        }
+        else if (addsItem)
+        {
+            Assert.Same(_scenario.BasketResult, result.Basket);
+            _scenario.Sender.Verify(sender => sender.Send(
+                It.IsAny<AddBasketItemCommand>(), CancellationToken), Times.Once);
+        }
+        else
+        {
+            Assert.Null(result.Basket);
+            _scenario.Sender.Verify(sender => sender.Send(
+                It.IsAny<GetProductsQuery>(), CancellationToken), Times.Once);
+            _scenario.Sender.Verify(sender => sender.Send(
+                It.IsAny<AddBasketItemCommand>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        _scenario.UnitOfWork.Verify(unit => unit.SaveChangesAsync(CancellationToken), Times.Once);
+    }
+
+    [Theory]
+    [InlineData("Hello", "Hello! How can I help you today?")]
+    [InlineData("What is your name?", "I'm the AgenticCommerce shopping assistant.")]
+    [InlineData("What is a shopping basket?", "A shopping basket holds the products you select before checkout.")]
+    public async Task ConversationalPrompt_PreservesDirectReply_WithoutExecutingTools(
+        string prompt, string answer)
+    {
+        _scenario.IntentClassifier.Setup(classifier => classifier.ClassifyAsync(
+                It.IsAny<IReadOnlyList<ModelMessage>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ChatIntent.GeneralConversation);
+        _scenario.ReplyWith(new ModelReply(answer));
+
+        var result = await _scenario.Orchestrator.RunAsync(
+            prompt, null, _scenario.Context, CancellationToken);
+
+        Assert.Equal(answer, result.Content);
+        Assert.Null(result.Basket);
+        Assert.Single(_scenario.Inferences);
+        Assert.Empty(_scenario.Inferences[0].Tools);
+        _scenario.Sender.VerifyNoOtherCalls();
+        var saved = _scenario.Conversations[result.ConversationId].Messages.ToArray();
+        Assert.Equal(new[] { "user", "assistant" }, saved.Select(message => message.Role));
+        Assert.Equal(prompt, saved[0].Content);
+        Assert.Equal(answer, saved[1].Content);
+        _scenario.UnitOfWork.Verify(unit => unit.SaveChangesAsync(CancellationToken), Times.Once);
+    }
+
     [Fact]
     public async Task SearchAndAdd_OffersWriteOnlyAfterLookup_AndConfirmsCommandResult()
     {

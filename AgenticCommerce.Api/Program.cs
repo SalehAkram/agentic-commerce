@@ -24,6 +24,10 @@ builder.Services.AddAgentTools();
 builder.Services.AddScoped<AgentOrchestrator>();
 builder.Services.AddTransient<ConversationMessageMapper>();
 builder.Services.AddTransient<ShoppingResponseFormatter>();
+builder.Services.AddTransient<IChatIntentClassifier, ChatIntentClassifier>();
+builder.Services.AddScoped<IConversationHandler, GeneralConversationHandler>();
+builder.Services.AddScoped<IConversationHandler, ShoppingConversationHandler>();
+builder.Services.AddScoped<ConversationHandlerResolver>();
 builder.Services.AddOptions<OllamaOptions>()
     .Bind(builder.Configuration.GetSection(OllamaOptions.SectionName))
     .Validate(options => Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var uri)

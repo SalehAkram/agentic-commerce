@@ -24,7 +24,7 @@ public class SearchProductsAdapter(ISender sender) : IToolAdapter
               "properties": {
                 "searchTerm": {
                   "type": "string",
-                  "description": "Keyword to search the product catalogue for.",
+                  "description": "Optional keyword matched against product names and descriptions. Omit it to browse all products or filter only by price or stock.",
                   "maxLength": 200
                 },
                 "minPrice": {

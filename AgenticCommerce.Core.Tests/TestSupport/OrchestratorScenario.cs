@@ -17,6 +17,7 @@ internal sealed class OrchestratorScenario
     private readonly Queue<ModelReply> _replies = new();
 
     public Mock<ILanguageModelClient> ModelClient { get; } = new(MockBehavior.Strict);
+    public Mock<IChatIntentClassifier> IntentClassifier { get; } = new(MockBehavior.Strict);
     public Mock<ISender> Sender { get; } = new(MockBehavior.Strict);
     public Mock<IConversationRepository> Repository { get; } = new(MockBehavior.Strict);
     public Mock<IUnitOfWork> UnitOfWork { get; } = new(MockBehavior.Strict);
@@ -32,6 +33,9 @@ internal sealed class OrchestratorScenario
 
     public OrchestratorScenario()
     {
+        IntentClassifier.Setup(classifier => classifier.ClassifyAsync(
+                It.IsAny<IReadOnlyList<ModelMessage>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ChatIntent.Shopping);
         BasketResult = new BasketResult(
             4, Context.CustomerId, BasketStatus.Active, DateTime.UtcNow,
             [new BasketItemResult(1, 1) { Name = "Everyday Trainers", UnitPrice = 59.99m }]);
@@ -74,9 +78,12 @@ internal sealed class OrchestratorScenario
             new SearchProductsAdapter(Sender.Object),
             new AddBasketItemAdapter(Sender.Object)
         ]);
+        var handlers = new ConversationHandlerResolver([
+            new GeneralConversationHandler(ModelClient.Object),
+            new ShoppingConversationHandler(ModelClient.Object, registry, new ShoppingResponseFormatter())
+        ]);
         Orchestrator = new AgentOrchestrator(
-            ModelClient.Object, registry, UnitOfWork.Object,
-            new ConversationMessageMapper(), new ShoppingResponseFormatter());
+            UnitOfWork.Object, new ConversationMessageMapper(), IntentClassifier.Object, handlers);
     }
 
     public void ReplyWith(params ModelReply[] replies)
