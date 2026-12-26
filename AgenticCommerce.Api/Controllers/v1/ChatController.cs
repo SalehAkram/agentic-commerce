@@ -1,6 +1,7 @@
 using AgenticCommerce.Api.Dtos.v1.Requests;
 using AgenticCommerce.Api.Dtos.v1.Responses;
 using AgenticCommerce.Core.Contracts.AI;
+using AgenticCommerce.Infra.Seeding;
 using AgenticCommerce.Core.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -30,7 +31,7 @@ public class ChatController : ControllerBase
         CancellationToken cancellationToken)
     {
         var context = new ToolExecutionContext(
-            Guid.Parse("5555EEAF-5F5F-4016-8198-9F0645421637"),
+            CustomerSeeder.DevelopmentCustomerId,
             idempotencyKey!.Value);
 
         var result = await _sender.Send(
